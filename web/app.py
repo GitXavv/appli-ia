@@ -4,6 +4,7 @@ import streamlit as st
 
 OLLAMA = os.getenv("OLLAMA_URL", "http://ollama:11434")
 MODEL = os.getenv("MODEL", "llama3.2:1b")
+SYSTEM_PROMPT = os.getenv("SYSTEM_PROMPT", "Tu es un assistant de révision pour étudiants. Réponds toujours en français, de façon concise.")
 
 st.title("Mon assistant IA :)")
 
@@ -18,9 +19,11 @@ if prompt := st.chat_input("Posez votre question"):
 	st.chat_message("user").write(prompt)
 
 	with st.spinner("Réflexion..."):
+		# Prompt système ajouté seulement au moment de l'appel : il n'est pas stocké dans l'historique ni affiché
+		messages = [{"role": "system", "content": SYSTEM_PROMPT}] + st.session_state.msgs
 		r = requests.post(
 			f"{OLLAMA}/api/chat",
-			json={"model": MODEL, "messages": st.session_state.msgs, "stream": False},
+			json={"model": MODEL, "messages": messages, "stream": False},
 			timeout=300,
 		)
 		answer = r.json()["message"]["content"]
